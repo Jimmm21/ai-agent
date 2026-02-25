@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   fastapi-health:
     build:
@@ -7,10 +5,19 @@ services:
       dockerfile: Dockerfile
     ports:
       - "9999:8000"
+    extra_hosts:
+      # Let the container reach the host (scheduler on port 5174)
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - .env
     environment:
-      # Set your OpenAI key here or export in the shell before running docker compose.
       - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - SCHEDULER_API_URL=http://host.docker.internal:5174
+      - MEMORY_API_URL=http://host.docker.internal:8025
+      - MEMORY_STORAGE_NAME=ray
+      - GOOGLE_CLIENT_SECRET_PATH=/app/client_secret.json
+      # MEMORY_STORAGE_KEY, GOOGLE_REFRESH_TOKEN come from env_file: .env
     restart: unless-stopped
-    # Uncomment to mount local code for live editing
-    # volumes:
-    #   - .:/app
+    volumes:
+      # Mount client_secret JSON for Google Calendar (copy your file to project root as client_secret.json)
+      - ./client_secret.json:/app/client_secret.json:ro

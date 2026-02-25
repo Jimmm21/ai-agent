@@ -4,7 +4,4 @@
 #  -H "Content-Type: application/json" \
 #  -d '{"prompt":"Hello from curl"}'
 
-
-curl -X POST http://localhost:9999/agent/zoey/chat \
-  -H "Content-Type: application/json" \
-  -d '{"prompt":"send email to my friend about our trip to the beach, his email is marlito@gmail.com"}'
+  Invoke-RestMethod -Method Post -Uri "http://localhost:9999/agent/zoey/chat" -ContentType "application/json" -Body '{"prompt":"what is my name?"}'

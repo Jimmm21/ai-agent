@@ -66,9 +66,26 @@ def get_tool_specs(tools: List[Callable]) -> List[Dict[str, Any]]:
     return [build_tool_spec(tool) for tool in tools]
 
 
+def _snake_to_camel(s: str) -> str:
+    """event_name -> eventName (for LLMs that send camelCase)."""
+    parts = s.split("_")
+    return parts[0].lower() + "".join(p.capitalize() for p in parts[1:])
+
+
 def execute_tool_by_name(tools: List[Callable], name: str, arguments: Dict[str, Any]) -> Any:
-    """Run a tool by name with provided arguments."""
+    """Run a tool by name with provided arguments. Only passes params the function accepts.
+    Accepts both snake_case and camelCase argument names (e.g. event_name or eventName)."""
     for tool in tools:
         if tool.__name__ == name:
-            return tool(**arguments)
+            sig = inspect.signature(tool)
+            allowed = set(sig.parameters)
+            filtered = {}
+            for param_name in allowed:
+                if param_name in (arguments or {}):
+                    filtered[param_name] = arguments[param_name]
+                else:
+                    camel = _snake_to_camel(param_name)
+                    if camel in (arguments or {}):
+                        filtered[param_name] = arguments[camel]
+            return tool(**filtered)
     raise ValueError(f"Tool '{name}' not found")
